@@ -42,10 +42,7 @@ arrives after just one digit.
 
 ## Jest and Vitest
 
-The matcher is included in the **0.2.0 source tree**. The npm release 0.1.0
-only includes the core API. To try the matcher before 0.2.0 is published,
-run `npm ci` and `npm pack` in a checkout, then run
-`npm install -D /path/to/regex-lens-0.2.0.tgz` in your test project.
+Install the matcher in your test project with `npm install -D regex-lens@^0.2.0`.
 
 Choose the import for your test runner. Each registers `toMatchRegex` on
 `expect` and includes TypeScript declarations. The core import loads neither runner.
