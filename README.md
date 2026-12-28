@@ -1,31 +1,31 @@
-[![@sauliskalns/why-no-match — JavaScript regex diagnostics. A caret marks the missing digit in 2024-1-05.](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/banner.svg)](https://tomasssaulite.github.io/why-no-match/)
+[![regex-lens — JavaScript regex diagnostics. A caret marks the missing digit in 2024-1-05.](https://raw.githubusercontent.com/TomassSaulite/regex-lens/main/docs/banner.svg)](https://tomasssaulite.github.io/regex-lens/)
 
-[![CI](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-12695c)](https://github.com/TomassSaulite/why-no-match/blob/main/LICENSE)
+[![CI](https://github.com/TomassSaulite/regex-lens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TomassSaulite/regex-lens/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-12695c)](https://github.com/TomassSaulite/regex-lens/blob/main/LICENSE)
 ![TypeScript declarations included](https://img.shields.io/badge/TypeScript-types_included-3178c6)
 
-**[Open the playground ↗](https://tomasssaulite.github.io/why-no-match/)** · [Quick start](#quick-start) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
+**[Open the playground ↗](https://tomasssaulite.github.io/regex-lens/)** · [Quick start](#quick-start) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
 
-**@sauliskalns/why-no-match** explains why a JavaScript regular expression rejected a string.
+**regex-lens** explains why a JavaScript regular expression rejected a string.
 Use the caret in a test failure or read the expected tokens in your own UI.
 Native `RegExp` decides whether the input matches.
 
-[![Interactive playground showing photo.gif with the caret under g and three accepted extensions](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/playground.png)](https://tomasssaulite.github.io/why-no-match/)
+[![Interactive playground showing photo.gif with the caret under g and three accepted extensions](https://raw.githubusercontent.com/TomassSaulite/regex-lens/main/docs/playground.png)](https://tomasssaulite.github.io/regex-lens/)
 
 ## Quick start
 
-Try the [browser playground](https://tomasssaulite.github.io/why-no-match/) without installing anything.
-To use [@sauliskalns/why-no-match](https://www.npmjs.com/package/@sauliskalns/why-no-match) in your project, install it with npm.
+Try the [browser playground](https://tomasssaulite.github.io/regex-lens/) without installing anything.
+To use [regex-lens](https://www.npmjs.com/package/regex-lens) in your project, install it with npm.
 
 ```sh
-npm install @sauliskalns/why-no-match
+npm install regex-lens
 ```
 
 The package ships as ESM with TypeScript declarations.
 Save the following as `example.mjs` and run `node example.mjs`.
 
 ```js
-import { why, format } from "@sauliskalns/why-no-match";
+import { why, format } from "regex-lens";
 
 const input = "2024-1-05";
 const result = why(/^\d{4}-\d{2}-\d{2}$/, input);
@@ -91,7 +91,7 @@ The third argument is optional. Set `maxSteps` to a positive safe integer.
 The library exports the TypeScript types `Result` and `Expected`.
 
 ```js
-import { why } from "@sauliskalns/why-no-match";
+import { why } from "regex-lens";
 
 const result = why(/^v\d+\.\d+$/, "v1.2-beta");
 if (!result.matched && result.explained) {
@@ -165,8 +165,8 @@ and TypeScript compilation of the quick start from the packed README.
 
 ## Contributing
 
-Found a confusing diagnosis? [Report a minimal example](https://github.com/TomassSaulite/why-no-match/issues/new?template=diagnostic.yml)
-with synthetic input. The [contribution guide](https://github.com/TomassSaulite/why-no-match/blob/main/CONTRIBUTING.md)
+Found a confusing diagnosis? [Report a minimal example](https://github.com/TomassSaulite/regex-lens/issues/new?template=diagnostic.yml)
+with synthetic input. The [contribution guide](https://github.com/TomassSaulite/regex-lens/blob/main/CONTRIBUTING.md)
 maps the matcher, message formatting and playground to the relevant files and tests.
 
 ## License

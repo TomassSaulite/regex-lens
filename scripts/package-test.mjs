@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 
 // Install the actual archive outside the checkout so workspace dependencies
 // cannot mask a missing runtime dependency or declaration.
-const dir = mkdtempSync(join(tmpdir(), "why-no-match-test-"));
+const dir = mkdtempSync(join(tmpdir(), "regex-lens-test-"));
 const run = (args, cwd = dir) =>
   execFileSync(process.execPath, args, {
     cwd,

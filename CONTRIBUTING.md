@@ -1,8 +1,8 @@
-# Contributing to @sauliskalns/why-no-match
+# Contributing to regex-lens
 
 ## Reproduce the mismatch
 
-Try the [playground](https://tomasssaulite.github.io/why-no-match/) or run it locally.
+Try the [playground](https://tomasssaulite.github.io/regex-lens/) or run it locally.
 Replace real passwords, tokens and customer data with a small synthetic example.
 Include the regex, flags, input, actual output and the output you expected.
 For global or sticky patterns, include the starting `lastIndex`.
@@ -12,8 +12,8 @@ For global or sticky patterns, include the starting `lastIndex`.
 Use Node 24 and npm. CI also runs on Node 22.
 
 ```sh
-git clone https://github.com/TomassSaulite/why-no-match.git
-cd why-no-match
+git clone https://github.com/TomassSaulite/regex-lens.git
+cd regex-lens
 npm ci
 npm test
 npm run demo

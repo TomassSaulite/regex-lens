@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { why, format } from "../dist/index.js";
 import assert from "node:assert/strict";
 
-const directory = mkdtempSync(join(tmpdir(), "why-no-match-"));
+const directory = mkdtempSync(join(tmpdir(), "regex-lens-"));
 const file = join(directory, "service.log");
 const line =
   "2026-03-07T04:05:06Z INFO api GET /health status=200 trace_id=invalid duration=3ms\n";

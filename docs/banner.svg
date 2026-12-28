@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="240" viewBox="0 0 1120 240" role="img" aria-labelledby="title description">
-  <title id="title">@sauliskalns/why-no-match</title>
+  <title id="title">regex-lens</title>
   <desc id="description">A date is missing its second month digit. A caret points to the dash at index 6.</desc>
   <defs>
     <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#85cbb6" opacity=".19"/></pattern>
@@ -7,10 +7,9 @@
   <rect width="1120" height="240" rx="20" fill="#122c2e"/>
   <rect x="453" width="645" height="240" fill="url(#grid)"/>
   <g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace">
-    <text x="109" y="61" font-size="21" fill="#98f1cf">@sauliskalns/</text>
     <rect x="44" y="71" width="47" height="47" rx="11" fill="#98f1cf"/>
     <path d="M56 104l11-19 12 19" fill="none" stroke="#122c2e" stroke-linejoin="round" stroke-width="5"/>
-    <text x="109" y="110" font-size="47" font-weight="700" letter-spacing="-2" fill="#f3faf6">why-no-match</text>
+    <text x="109" y="110" font-size="47" font-weight="700" letter-spacing="-2" fill="#f3faf6">regex-lens</text>
     <text x="46" y="163" font-size="22" fill="#a5dccc">JavaScript regex diagnostics</text>
     <rect x="524" y="33" width="554" height="174" rx="14" fill="#0b2022" stroke="#355556"/>
     <text x="554" y="82" font-size="24" fill="#98f1cf">/^\d{4}-\d{2}-\d{2}$/</text>

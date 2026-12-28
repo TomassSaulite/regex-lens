@@ -284,12 +284,3 @@ footer {
     gap: 7px;
   }
 }
-.scope {
-  color: var(--green);
-}
-@media (max-width: 640px) {
-  .scope {
-    display: block;
-    font-size: 13px;
-  }
-}
