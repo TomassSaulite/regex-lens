@@ -15,18 +15,13 @@ Native `RegExp` decides whether the input matches.
 ## Quick start
 
 Try the [browser playground](https://tomasssaulite.github.io/why-no-match/) without installing anything.
-The package is ESM with TypeScript declarations. Version 0.1.0 is prepared for
-release and has not been published to npm. To try it locally, build the archive
-with Node 24 and npm.
+To use [why-no-match](https://www.npmjs.com/package/why-no-match) in your project, install it with npm.
 
 ```sh
-git clone https://github.com/TomassSaulite/why-no-match.git
-cd why-no-match
-npm ci
-npm pack
+npm install why-no-match
 ```
 
-In your own project, run `npm install /path/to/why-no-match-0.1.0.tgz`.
+The package ships as ESM with TypeScript declarations.
 Save the following as `example.mjs` and run `node example.mjs`.
 
 ```js
