@@ -1,5 +1,5 @@
 import { trace, Exhausted, Unsupported } from "./matcher.js";
-import type { Expected } from "./labels.js";
+import { visible, quote, type Expected } from "./labels.js";
 export type { Expected };
 export type Result =
   | { matched: true }
@@ -22,6 +22,37 @@ function unavailable(
 ): Result {
   return { matched: false, explained: false, reason };
 }
+function explanation(items: Expected[], received: string | null) {
+  const got = received === null ? "end of text" : quote(received);
+  const [first] = items;
+  if (items.length === 1 && first.requirement?.startsWith("(?!")) {
+    // A precise failure identifies the forbidden atom inside the assertion.
+    return visible(
+      first.source !== first.requirement
+        ? got + " is not allowed by " + first.requirement
+        : "input matches a forbidden pattern here (" + first.requirement + ")",
+    );
+  }
+  if (
+    items.length === 1 &&
+    first.requirement &&
+    ["(?=.*" + first.source + ")", "(?=.*?" + first.source + ")"].includes(
+      first.requirement,
+    )
+  ) {
+    return visible(
+      "missing " + first.label + " (required by " + first.requirement + ")",
+    );
+  }
+  const labels = new Set(
+    items.map(
+      (e) =>
+        e.label + (e.requirement ? " (required by " + e.requirement + ")" : ""),
+    ),
+  );
+  return visible("expected " + [...labels].join(" or ") + ", got " + got);
+}
+
 export function why(
   pattern: RegExp,
   input: string,
@@ -44,21 +75,9 @@ export function why(
         : pattern.unicode
           ? String.fromCodePoint(input.codePointAt(index)!)
           : input[index];
-    const labels = [
-      ...new Set(
-        expected.map(
-          (e) =>
-            e.label +
-            (e.requirement ? " (required by " + e.requirement + ")" : ""),
-        ),
-      ),
-    ];
     const message = noProgress
       ? "No part of the pattern matched anywhere in the input."
-      : "expected " +
-        labels.join(" or ") +
-        ", got " +
-        (received === null ? "end of text" : JSON.stringify(received));
+      : explanation(expected, received);
     return {
       matched: false,
       explained: true,
@@ -89,8 +108,10 @@ export function format(result: Result, input: string): string {
   const after = input.slice(index).split(/[\r\n\u2028\u2029]/, 1)[0];
   const left = Array.from(before),
     right = Array.from(after);
-  const prefix = (left.length > 48 ? "…" : "") + left.slice(-48).join("");
-  const suffix = right.slice(0, 40).join("") + (right.length > 40 ? "…" : "");
+  const prefix =
+    (left.length > 48 ? "…" : "") + visible(left.slice(-48).join(""));
+  const suffix =
+    visible(right.slice(0, 40).join("")) + (right.length > 40 ? "…" : "");
   return (
     prefix + suffix + "\n" + prefix.replace(/[^\t]/gu, " ") + "^ " + message
   );

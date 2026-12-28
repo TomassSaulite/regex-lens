@@ -52,6 +52,11 @@ export function trace(re: RegExp, input: string, budget: number) {
     },
   });
   const flags = re.flags.replace(/[gy]/g, "") + "y";
+  const optionalDots = new WeakSet<Expected>();
+  function useful(items: Expected[]) {
+    const specific = items.filter((e) => !optionalDots.has(e));
+    return specific.length ? specific : items;
+  }
   const atoms = new Map<AST.Element, RegExp>();
   function step() {
     if (--budget < 0) throw new Exhausted();
@@ -63,7 +68,21 @@ export function trace(re: RegExp, input: string, budget: number) {
     branches: AST.Alternative[],
     start: number,
     failure: Failure,
-  ): boolean {
+  ): number | undefined {
+    // In a leading wildcard search such as ^.*\.(jpg|png)$, failing to
+    // find another separator is weaker evidence than reaching the suffix.
+    const parts = branches[0].elements;
+    const offset = parts[0]?.raw === "^" ? 1 : 0;
+    const scan = parts[offset],
+      separator = parts[offset + 1];
+    const wildcard =
+      branches.length === 1 &&
+      scan?.type === "Quantifier" &&
+      [".*", ".+", ".*?", ".+?"].includes(scan.raw) &&
+      separator?.type === "Character"
+        ? scan.element
+        : undefined;
+    const fallback: Failure = { index: -1, expected: [] };
     const stack: State[] = [];
     function branch(alts: AST.Alternative[], pos: number, next?: Task) {
       for (let i = alts.length - 1; i >= 0; i--) {
@@ -83,7 +102,7 @@ export function trace(re: RegExp, input: string, budget: number) {
     while (stack.length) {
       step();
       const { pos, task } = stack.pop()!;
-      if (!task) return true;
+      if (!task) return pos;
       const { next } = task;
       if (task.kind === "sequence") {
         const { elements, offset } = task;
@@ -128,13 +147,34 @@ export function trace(re: RegExp, input: string, budget: number) {
         branch(node.alternatives, pos, next);
       } else if (node.type === "Assertion" && node.kind === "lookahead") {
         const inner: Failure = { index: -1, expected: [] };
-        const ok = search(node.alternatives, pos, inner);
-        if (ok !== node.negate) stack.push({ pos, task: next });
-        else if (node.negate || !inner.expected.length)
-          record(failure, pos, { ...describe(node), requirement: node.raw });
-        else {
-          const specific = inner.expected.filter((e) => e.source !== ".");
-          for (const e of specific.length ? specific : inner.expected)
+        const end = search(node.alternatives, pos, inner);
+        if ((end !== undefined) !== node.negate)
+          stack.push({ pos, task: next });
+        else if (node.negate && end !== undefined) {
+          const expected = { ...describe(node, re), requirement: node.raw };
+          // For (?!.*X) with one character atom X, the successful inner
+          // match ends immediately after the forbidden character.
+          const [scan, last] = node.alternatives[0].elements;
+          if (
+            node.alternatives.length === 1 &&
+            node.alternatives[0].elements.length === 2 &&
+            (scan.raw === ".*" || scan.raw === ".*?") &&
+            (last.type === "Character" ||
+              last.type === "CharacterClass" ||
+              last.type === "CharacterSet")
+          ) {
+            const width =
+              re.unicode && end >= 2 && input.codePointAt(end - 2)! > 65535
+                ? 2
+                : 1;
+            record(failure, end - width, {
+              ...describe(last, re),
+              label: "no match for " + last.raw,
+              requirement: node.raw,
+            });
+          } else record(failure, pos, expected);
+        } else {
+          for (const e of useful(inner.expected))
             record(failure, inner.index, {
               ...e,
               requirement: e.requirement ?? node.raw,
@@ -149,10 +189,25 @@ export function trace(re: RegExp, input: string, budget: number) {
         }
         atom.lastIndex = pos;
         if (atom.test(input)) stack.push({ pos: atom.lastIndex, task: next });
-        else if (pos >= failure.index) record(failure, pos, describe(node));
+        else {
+          const bucket =
+            wildcard && (node === wildcard || node === separator)
+              ? fallback
+              : failure;
+          if (pos < bucket.index) continue;
+          const item = describe(node, re);
+          if (
+            node.raw === "." &&
+            next?.kind === "repeat" &&
+            next.count > next.node.min
+          )
+            optionalDots.add(item);
+          record(bucket, pos, item);
+        }
       }
     }
-    return false;
+    if (failure.index < 0) Object.assign(failure, fallback);
+    return undefined;
   }
 
   let start = startIndex(re);
@@ -177,7 +232,8 @@ export function trace(re: RegExp, input: string, budget: number) {
     start += re.unicode && input.codePointAt(start)! > 65535 ? 2 : 1
   ) {
     const f: Failure = { index: -1, expected: [] };
-    if (search(tree.alternatives, start, f)) return { matched: true as const };
+    if (search(tree.alternatives, start, f) !== undefined)
+      return { matched: true as const };
     if (f.index - start > distance) {
       best = f;
       distance = f.index - start;
@@ -187,6 +243,7 @@ export function trace(re: RegExp, input: string, budget: number) {
   return {
     matched: false as const,
     ...best,
+    expected: useful(best.expected),
     noProgress: distance === 0 && !anchored && !re.sticky,
   };
 }
