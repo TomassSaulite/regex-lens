@@ -1,0 +1,36 @@
+{
+  "name": "why-no-match",
+  "version": "0.1.0-alpha.0",
+  "type": "module",
+  "description": "Explain where a JavaScript regular expression stopped matching.",
+  "license": "UNLICENSED",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepack": "npm run build",
+    "demo": "esbuild demo/app.ts --bundle --outfile=demo/app.js --servedir=demo --serve=127.0.0.1:8000"
+  },
+  "dependencies": {
+    "@eslint-community/regexpp": "^4.12.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TomassSaulite/why-no-match.git"
+  }
+}

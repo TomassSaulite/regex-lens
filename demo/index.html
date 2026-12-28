@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>why-no-match</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 10vh auto;
+      padding: 0 6vw;
+      max-width: 880px;
+      background: #f6f5ee;
+      color: #192f31;
+      font: 16px system-ui;
+    }
+    h1 {
+      font: bold clamp(26px, 6vw, 48px) monospace;
+      letter-spacing: -0.06em;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 6em;
+      gap: 20px;
+    }
+    label {
+      min-width: 0;
+      font-weight: 600;
+    }
+    input,
+    textarea,
+    pre {
+      font: 16px/1.6 monospace;
+      padding: 14px;
+      border: 1px solid #9cadab;
+      border-radius: 6px;
+      width: 100%;
+      margin-top: 8px;
+    }
+    label:last-child {
+      grid-column: 1/-1;
+    }
+    pre {
+      overflow: auto;
+      background: #143538;
+      color: #c5f7c7;
+      padding: 22px;
+    }
+  </style>
+  <h1>why-no-match</h1>
+  <p>Try a JavaScript regular expression without the surrounding slashes.</p>
+  <form>
+    <label
+      >Pattern<input
+        id="pattern"
+        spellcheck="false"
+        value="^\d{4}-\d{2}-\d{2}$"
+    /></label>
+    <label>Flags<input id="flags" spellcheck="false" /></label>
+    <label
+      >Input<textarea id="input" rows="3" spellcheck="false">
+2024-1-05</textarea>
+    </label>
+  </form>
+  <pre aria-live="polite"></pre>
+  <script>
+    const form = document.querySelector("form"),
+      out = document.querySelector("pre");
+    let worker, timer;
+    function update() {
+      clearTimeout(timer);
+      worker?.terminate();
+      worker = new Worker("app.js");
+      worker.onmessage = (e) => {
+        clearTimeout(timer);
+        out.textContent = e.data;
+      };
+      worker.postMessage(Array.from(form.elements, (x) => x.value));
+      timer = setTimeout(() => {
+        worker.terminate();
+        out.textContent = "Stopped after two seconds.";
+      }, 2000);
+    }
+    form.oninput = update;
+    update();
+  </script>
+</html>
