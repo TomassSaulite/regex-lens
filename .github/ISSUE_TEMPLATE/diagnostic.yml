@@ -1,0 +1,36 @@
+name: Unexpected regex diagnostic
+description: Report a misleading caret, missing explanation or incorrect expectation.
+title: "[Diagnostic] "
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic input. Remove passwords, tokens and private log data before posting.
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal JavaScript example
+      description: Include flags and lastIndex if relevant.
+      render: js
+      placeholder: |
+        const pattern = /^v\d+\.\d+$/;
+        const input = "v1.2-beta";
+        console.log(format(why(pattern, input), input));
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual result
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would be more useful here?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Package version and browser or Node version

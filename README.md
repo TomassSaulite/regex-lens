@@ -1,24 +1,33 @@
-# why-no-match
+[![why-no-match — JavaScript regex diagnostics. A caret marks the missing digit in 2024-1-05.](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/banner.svg)](https://tomasssaulite.github.io/why-no-match/)
 
-```text
-2024-1-05
-      ^ expected a digit, got "-"
-```
+[![CI](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-12695c)](https://github.com/TomassSaulite/why-no-match/blob/main/LICENSE)
+![TypeScript declarations included](https://img.shields.io/badge/TypeScript-types_included-3178c6)
 
-Find where a JavaScript regex stopped matching and what it expected there.
-Use the caret view in test failures or read structured expectations in your own UI.
+**[Open the playground ↗](https://tomasssaulite.github.io/why-no-match/)** · [Quick start](#quick-start) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
 
-## Install
+**why-no-match** explains why a JavaScript regular expression rejected a string.
+Use the caret in a test failure or read the expected tokens in your own UI.
+Native `RegExp` decides whether the input matches.
 
-The package ships as ESM with TypeScript declarations. For a local checkout
-before publication, run `npm ci` and `npm pack` in the repository. Then run
-`npm install /path/to/why-no-match-0.1.0.tgz` in your project.
-
-For a published release, install from npm with `npm install why-no-match`.
+[![Interactive playground showing photo.gif with the caret under g and three accepted extensions](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/playground.png)](https://tomasssaulite.github.io/why-no-match/)
 
 ## Quick start
 
-Save this as `example.mjs` and run `node example.mjs`.
+Try the [browser playground](https://tomasssaulite.github.io/why-no-match/) without installing anything.
+The package is ESM with TypeScript declarations. Version 0.1.0 is prepared for
+release and has not been published to npm. To try it locally, build the archive
+with Node 24 and npm.
+
+```sh
+git clone https://github.com/TomassSaulite/why-no-match.git
+cd why-no-match
+npm ci
+npm pack
+```
+
+In your own project, run `npm install /path/to/why-no-match-0.1.0.tgz`.
+Save the following as `example.mjs` and run `node example.mjs`.
 
 ```js
 import { why, format } from "why-no-match";
@@ -28,24 +37,22 @@ const result = why(/^\d{4}-\d{2}-\d{2}$/, input);
 console.log(format(result, input));
 ```
 
+```text
+2024-1-05
+      ^ expected a digit, got "-"
+```
+
+The pattern expects two digits for the month. At index 6 the second dash
+arrives after just one digit.
+
 ## More examples
 
-For `/^.*\.(?:jpg|jpeg|png)$/`, the matcher finds the dot and checks the extension.
-
-```text
-photo.gif
-      ^ expected "jpg" or "jpeg" or "png", got "g"
-```
-
-Lookaheads can report a missing requirement or point to a forbidden character.
-
-```text
-password
-        ^ missing a digit (required by (?=.*\d))
-
-my name
-  ^ " " is not allowed by (?!.*\s)
-```
+| Pattern | Input | Diagnostic |
+| --- | --- | --- |
+| `/^v\d+\.\d+$/` | `v1.2-beta` | `expected a digit or end of text, got "-"` |
+| `/^(?=.*\d).{8,}$/` | `password` | `missing a digit (required by (?=.*\d))` |
+| `/^(?!.*\s).+$/` | `my name` | `" " is not allowed by (?!.*\s)` |
+| `/^\p{L}+$/u` | `Zoë2` | `expected a Unicode letter or end of text, got "2"` |
 
 ## Searching logs
 
@@ -110,7 +117,8 @@ if (!result.matched && result.explained) {
 For searches that never advance it returns a message without a caret.
 Tabs and control characters are escaped in the caret view. Wide characters and combining marks can affect terminal alignment.
 
-## How it works
+<details>
+<summary>How the matcher chooses a stopping point</summary>
 
 The interpreter walks an @eslint-community/regexpp syntax tree, delegating
 individual character tests and boundaries to sticky native regexes. It tracks
@@ -126,13 +134,20 @@ For `(?!.*X)` with a single character atom X, the caret points at the last
 forbidden character reached by the greedy scan. A lazy scan picks the first.
 This is a debugging clue, not proof of where to edit the input.
 
+</details>
+
 ## Supported syntax and limits
 
-Supports literals, character classes, dot, groups, alternatives, greedy and lazy
-quantifiers, anchors, word boundaries, lookaheads and flags i, m, s, u, g and y.
-Rejected patterns with lookbehind, backreferences, inline modifiers, d or v flags
-are unsupported. The same applies to a starting index beyond the input or
-inside a surrogate pair in Unicode mode.
+| Feature | Explanation support |
+| --- | --- |
+| Characters | Literals, dot, character classes, escapes and Unicode properties with `u` |
+| Structure | Groups, alternatives, greedy and lazy quantifiers |
+| Assertions | `^`, `$`, `\b`, `\B`, positive and negative lookahead |
+| Flags | `i`, `m`, `s`, `u`, `g`, `y` |
+| Unsupported on rejection | Lookbehind, backreferences, inline modifiers, `d` and `v` |
+
+Starting beyond the input or inside a surrogate pair in Unicode mode also
+returns `unsupported` on rejection. A native match always returns `{ matched: true }`.
 
 **Use trusted patterns.** The step limit bounds the interpreter only. Native
 RegExp runs first and can block on pathological inputs. The demo runs in a
@@ -152,6 +167,12 @@ CI checks the reported positions and messages without a timing threshold.
 
 Run `npm run check` for the full release checks, including a clean install
 and TypeScript compilation of the quick start from the packed README.
+
+## Contributing
+
+Found a confusing diagnosis? [Report a minimal example](https://github.com/TomassSaulite/why-no-match/issues/new?template=diagnostic.yml)
+with synthetic input. The [contribution guide](https://github.com/TomassSaulite/why-no-match/blob/main/CONTRIBUTING.md)
+maps the matcher, message formatting and playground to the relevant files and tests.
 
 ## License
 
