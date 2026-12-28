@@ -1,4 +1,4 @@
-# Contributing to why-no-match
+# Contributing to @sauliskalns/why-no-match
 
 ## Reproduce the mismatch
 

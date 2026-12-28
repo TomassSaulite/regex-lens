@@ -1,5 +1,5 @@
 {
-  "name": "why-no-match",
+  "name": "@sauliskalns/why-no-match",
   "version": "0.1.0",
   "type": "module",
   "description": "Explain where a JavaScript regular expression stopped matching.",
@@ -47,5 +47,12 @@
     "debugging",
     "validation"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://tomasssaulite.github.io/why-no-match/",
+  "bugs": {
+    "url": "https://github.com/TomassSaulite/why-no-match/issues"
+  }
 }

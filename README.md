@@ -1,4 +1,4 @@
-[![why-no-match — JavaScript regex diagnostics. A caret marks the missing digit in 2024-1-05.](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/banner.svg)](https://tomasssaulite.github.io/why-no-match/)
+[![@sauliskalns/why-no-match — JavaScript regex diagnostics. A caret marks the missing digit in 2024-1-05.](https://raw.githubusercontent.com/TomassSaulite/why-no-match/main/docs/banner.svg)](https://tomasssaulite.github.io/why-no-match/)
 
 [![CI](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TomassSaulite/why-no-match/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-12695c)](https://github.com/TomassSaulite/why-no-match/blob/main/LICENSE)
@@ -6,7 +6,7 @@
 
 **[Open the playground ↗](https://tomasssaulite.github.io/why-no-match/)** · [Quick start](#quick-start) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
 
-**why-no-match** explains why a JavaScript regular expression rejected a string.
+**@sauliskalns/why-no-match** explains why a JavaScript regular expression rejected a string.
 Use the caret in a test failure or read the expected tokens in your own UI.
 Native `RegExp` decides whether the input matches.
 
@@ -15,17 +15,17 @@ Native `RegExp` decides whether the input matches.
 ## Quick start
 
 Try the [browser playground](https://tomasssaulite.github.io/why-no-match/) without installing anything.
-To use [why-no-match](https://www.npmjs.com/package/why-no-match) in your project, install it with npm.
+To use [@sauliskalns/why-no-match](https://www.npmjs.com/package/@sauliskalns/why-no-match) in your project, install it with npm.
 
 ```sh
-npm install why-no-match
+npm install @sauliskalns/why-no-match
 ```
 
 The package ships as ESM with TypeScript declarations.
 Save the following as `example.mjs` and run `node example.mjs`.
 
 ```js
-import { why, format } from "why-no-match";
+import { why, format } from "@sauliskalns/why-no-match";
 
 const input = "2024-1-05";
 const result = why(/^\d{4}-\d{2}-\d{2}$/, input);
@@ -91,7 +91,7 @@ The third argument is optional. Set `maxSteps` to a positive safe integer.
 The library exports the TypeScript types `Result` and `Expected`.
 
 ```js
-import { why } from "why-no-match";
+import { why } from "@sauliskalns/why-no-match";
 
 const result = why(/^v\d+\.\d+$/, "v1.2-beta");
 if (!result.matched && result.explained) {

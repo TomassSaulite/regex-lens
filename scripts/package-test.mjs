@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import {
+  readdirSync,
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -17,6 +23,8 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const npm = process.env.npm_execpath;
 try {
   run([npm, "pack", "--pack-destination", dir], process.cwd());
+  const archives = readdirSync(dir).filter((name) => name.endsWith(".tgz"));
+  assert.equal(archives.length, 1);
   writeFileSync(
     join(dir, "package.json"),
     JSON.stringify({ private: true, type: "module" }),
@@ -27,7 +35,7 @@ try {
     "--ignore-scripts",
     "--no-audit",
     "--no-fund",
-    "./" + pkg.name + "-" + pkg.version + ".tgz",
+    "./" + archives[0],
   ]);
   const readme = readFileSync(
     join(dir, "node_modules", pkg.name, "README.md"),

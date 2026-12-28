@@ -70,7 +70,7 @@ function update() {
   const [pattern, flags, input] = fields.map((x) => x.value);
   const q = JSON.stringify;
   el("code").textContent =
-    'import { why, format } from "why-no-match";\n\nconst pattern = new RegExp(' +
+    'import { why, format } from "@sauliskalns/why-no-match";\n\nconst pattern = new RegExp(' +
     q(pattern) +
     ", " +
     q(flags) +
