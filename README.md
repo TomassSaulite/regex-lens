@@ -4,7 +4,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-12695c)](https://github.com/TomassSaulite/regex-lens/blob/main/LICENSE)
 ![TypeScript declarations included](https://img.shields.io/badge/TypeScript-types_included-3178c6)
 
-**[Open the playground ↗](https://tomasssaulite.github.io/regex-lens/)** · [Quick start](#quick-start) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
+**[Open the playground ↗](https://tomasssaulite.github.io/regex-lens/)** · [Quick start](#quick-start) · [Jest and Vitest](#jest-and-vitest) · [API](#api) · [Supported syntax](#supported-syntax-and-limits) · [Contribute](#contributing)
 
 **regex-lens** explains why a JavaScript regular expression rejected a string.
 Use the caret in a test failure or read the expected tokens in your own UI.
@@ -39,6 +39,64 @@ console.log(format(result, input));
 
 The pattern expects two digits for the month. At index 6 the second dash
 arrives after just one digit.
+
+## Jest and Vitest
+
+The matcher is included in the **0.2.0 source tree**. The npm release 0.1.0
+only includes the core API. To try the matcher before 0.2.0 is published,
+run `npm ci` and `npm pack` in a checkout, then run
+`npm install -D /path/to/regex-lens-0.2.0.tgz` in your test project.
+
+Choose the import for your test runner. Each registers `toMatchRegex` on
+`expect` and includes TypeScript declarations. The core import loads neither runner.
+
+### Vitest
+
+```ts
+import { expect, test } from "vitest";
+import "regex-lens/vitest";
+
+test("invoice date", () => {
+  expect("2024-01-05").toMatchRegex(/^\d{4}-\d{2}-\d{2}$/);
+});
+```
+
+For the whole suite, move the side-effect import to `test/setup.ts` and
+set `test.setupFiles` to `["./test/setup.ts"]` in your Vitest config.
+
+### Jest
+
+```ts
+import { expect, test } from "@jest/globals";
+import "regex-lens/jest";
+
+test("rejects draft identifiers", () => {
+  expect("draft-12").not.toMatchRegex(/^invoice-\d+$/);
+});
+```
+
+CommonJS tests can use `require("regex-lens/jest")`. For suite-wide setup,
+put the import in a setup file listed in Jest's `setupFilesAfterEnv`.
+Include the setup file in your TypeScript project so the matcher types are visible.
+
+### Reading a failed assertion
+
+Change the date in the Vitest example to `2024-1-05`. Both runners show
+the same diagnostic.
+
+```text
+Expected input to match /^\d{4}-\d{2}-\d{2}$/
+
+2024-1-05
+      ^ expected a digit, got "-"
+```
+
+Use `expect(input).toMatchRegex(pattern, { maxSteps: 5000 })` to bound the
+explanation work. The native match still determines pass or fail, including
+with `.not`. A failed assertion reports the fallback reason when no explanation
+is available. Global and sticky patterns preserve `lastIndex`.
+The received value must be a string and the pattern must be a `RegExp`.
+Tested with Jest 30 and Vitest 5.
 
 ## More examples
 

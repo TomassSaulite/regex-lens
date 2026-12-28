@@ -1,6 +1,6 @@
 {
   "name": "regex-lens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Explain where a JavaScript regular expression stopped matching.",
   "license": "MIT",
@@ -11,25 +11,37 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./jest": {
+      "types": "./dist/jest.d.ts",
+      "import": "./dist/jest.js",
+      "require": "./dist/jest.cjs"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "import": "./dist/vitest.js"
     }
   },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
+    "build": "tsc && esbuild src/jest.ts --bundle --platform=node --packages=external --format=cjs --outfile=dist/jest.cjs",
+    "test": "npm run build && vitest run && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand && npm run test:types",
     "prepack": "npm run build",
     "demo": "node scripts/demo.mjs --serve",
     "bench:logs": "npm run build && node bench/logs.mjs",
     "build:demo": "node scripts/demo.mjs",
     "check:package": "node scripts/package-test.mjs",
     "check": "npm test && npm run build:demo && npm run check:package && node bench/logs.mjs",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check",
+    "test:types": "tsc --ignoreConfig --strict --types node --module nodenext --target es2022 --noEmit test/types.mts"
   },
   "dependencies": {
     "@eslint-community/regexpp": "^4.12.4"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
+    "jest": "^30.5.2",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
@@ -45,14 +57,24 @@
     "regex",
     "regexp",
     "debugging",
-    "validation"
+    "validation",
+    "jest",
+    "vitest"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/jest.js",
+    "./dist/jest.cjs",
+    "./dist/vitest.js"
+  ],
   "publishConfig": {
     "access": "public"
   },
   "homepage": "https://tomasssaulite.github.io/regex-lens/",
   "bugs": {
     "url": "https://github.com/TomassSaulite/regex-lens/issues"
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.28"
   }
 }
