@@ -1,88 +1,38 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>why-no-match</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 10vh auto;
-      padding: 0 6vw;
-      max-width: 880px;
-      background: #f6f5ee;
-      color: #192f31;
-      font: 16px system-ui;
-    }
-    h1 {
-      font: bold clamp(26px, 6vw, 48px) monospace;
-      letter-spacing: -0.06em;
-    }
-    form {
-      display: grid;
-      grid-template-columns: 1fr 6em;
-      gap: 20px;
-    }
-    label {
-      min-width: 0;
-      font-weight: 600;
-    }
-    input,
-    textarea,
-    pre {
-      font: 16px/1.6 monospace;
-      padding: 14px;
-      border: 1px solid #9cadab;
-      border-radius: 6px;
-      width: 100%;
-      margin-top: 8px;
-    }
-    label:last-child {
-      grid-column: 1/-1;
-    }
-    pre {
-      overflow: auto;
-      background: #143538;
-      color: #c5f7c7;
-      padding: 22px;
-    }
-  </style>
-  <h1>why-no-match</h1>
-  <p>Try a JavaScript regular expression without the surrounding slashes.</p>
-  <form>
-    <label
-      >Pattern<input
-        id="pattern"
-        spellcheck="false"
-        value="^\d{4}-\d{2}-\d{2}$"
-    /></label>
-    <label>Flags<input id="flags" spellcheck="false" /></label>
-    <label
-      >Input<textarea id="input" rows="3" spellcheck="false">
-2024-1-05</textarea>
-    </label>
-  </form>
-  <pre aria-live="polite"></pre>
-  <script>
-    const form = document.querySelector("form"),
-      out = document.querySelector("pre");
-    let worker, timer;
-    function update() {
-      clearTimeout(timer);
-      worker?.terminate();
-      worker = new Worker("app.js");
-      worker.onmessage = (e) => {
-        clearTimeout(timer);
-        out.textContent = e.data;
-      };
-      worker.postMessage(Array.from(form.elements, (x) => x.value));
-      timer = setTimeout(() => {
-        worker.terminate();
-        out.textContent = "Stopped after two seconds.";
-      }, 2000);
-    }
-    form.oninput = update;
-    update();
-  </script>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>why-no-match · Regex playground</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header><div class="wrap"><strong><span class="logo" aria-hidden="true">^</span>why-no-match</strong><small>v{{version}}</small><span class="local">Runs locally</span></div></header>
+<main class="wrap">
+<h1>Regex playground</h1>
+<p>See where a JavaScript regex stopped matching and what it expected next.</p>
+<nav aria-label="Load example"></nav>
+<div class="grid">
+<section class="editor">
+<div class="row"><label for="pattern">Pattern</label><label for="flags">Flags</label></div>
+<div class="row"><div class="regex"><input id="pattern" aria-describedby="hint"></div><input id="flags" placeholder="im" aria-label="Flags"></div>
+<small id="hint">Enter the pattern without slashes. Combine flags like im.</small>
+<div class="bar"><label for="input">Test string</label><button id="reset">Reset example</button></div>
+<textarea id="input" rows="5"></textarea>
+</section>
+<section class="panel" aria-label="Diagnosis">
+<div class="bar"><b id="state">Checking…</b><button id="copy">Copy result</button></div>
+<div aria-live="polite" aria-atomic="true">
+<pre id="view" tabindex="0"></pre>
+<div id="detail"></div>
+</div>
+</section>
+</div>
+<section class="snippet">
+<div class="bar"><b>Try it in JavaScript</b><button id="copyCode">Copy code</button></div>
+<pre id="code" tabindex="0"></pre>
+</section>
+<footer>Input stays in this tab. The demo stops each check after two seconds.</footer>
+</main>
+<script>{{js}}</script>
+</body></html>

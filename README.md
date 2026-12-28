@@ -6,6 +6,19 @@
 ```
 
 Find where a JavaScript regex stopped matching and what it expected there.
+Use the caret view in test failures or read structured expectations in your own UI.
+
+## Install
+
+The package ships as ESM with TypeScript declarations. For a local checkout
+before publication, run `npm ci` and `npm pack` in the repository. Then run
+`npm install /path/to/why-no-match-0.1.0.tgz` in your project.
+
+For a published release, install from npm with `npm install why-no-match`.
+
+## Quick start
+
+Save this as `example.mjs` and run `node example.mjs`.
 
 ```js
 import { why, format } from "why-no-match";
@@ -57,27 +70,33 @@ Patterns without a useful prefix, or with many plausible starts, may still
 exhaust the step budget. The budget limits interpreter steps, not elapsed
 time or native scanning. Pass the full string to `why` and `format`.
 
-## Try the alpha
+## Browser playground
 
-This ESM package includes TypeScript declarations. It hasn't been published to npm.
-With access to the repository, use Node 24 and run
+In a checkout with Node 24, run `npm ci` followed by `npm run demo`.
+Open [the local playground](http://127.0.0.1:8000). Pick an example, then
+edit the pattern, flags or input. Copy the diagnosis or a runnable ESM snippet.
 
-```sh
-git clone https://github.com/TomassSaulite/why-no-match.git
-cd why-no-match
-npm ci
-npm test
-npm run demo
-```
-
-Open http://127.0.0.1:8000. To install locally in another project, run
-`npm pack` here and `npm install /path/to/why-no-match-0.1.0-alpha.2.tgz` there.
+For offline use, run `npm run build:demo` and open `site/index.html`.
+The file is self-contained. Checks run in a local worker and stop after
+two seconds. Copied JavaScript includes the full input, so remove sensitive
+data before sharing.
 
 ## API
 
 `why(pattern, input, { maxSteps: 100000 })` tests a copy of the regex first.
 Global and sticky expressions respect the original lastIndex and leave it unchanged.
-The third argument is optional.
+The third argument is optional. Set `maxSteps` to a positive safe integer.
+The library exports the TypeScript types `Result` and `Expected`.
+
+```js
+import { why } from "why-no-match";
+
+const result = why(/^v\d+\.\d+$/, "v1.2-beta");
+if (!result.matched && result.explained) {
+  console.log(result.index); // 4
+  console.log(result.expected.map(item => item.label)); // ["a digit", "end of text"]
+}
+```
 
 - A native match returns `{ matched: true }`.
 - A rejection with an explanation has `matched: false`, `explained: true`, a zero-based
@@ -107,6 +126,8 @@ For `(?!.*X)` with a single character atom X, the caret points at the last
 forbidden character reached by the greedy scan. A lazy scan picks the first.
 This is a debugging clue, not proof of where to edit the input.
 
+## Supported syntax and limits
+
 Supports literals, character classes, dot, groups, alternatives, greedy and lazy
 quantifiers, anchors, word boundaries, lookaheads and flags i, m, s, u, g and y.
 Rejected patterns with lookbehind, backreferences, inline modifiers, d or v flags
@@ -128,3 +149,10 @@ against trying each start independently. The browser bundle measures about
 Run `npm run bench:logs` to generate and check six temporary log files
 (4.15–8.3 MB each). This times `why` and `format` together, excluding file I/O.
 CI checks the reported positions and messages without a timing threshold.
+
+Run `npm run check` for the full release checks, including a clean install
+and TypeScript compilation of the quick start from the packed README.
+
+## License
+
+MIT © 2026 TomassSaulite

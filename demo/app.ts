@@ -1,8 +1,9 @@
 import { why, format } from "../src/index.js";
-self.onmessage = ({ data: [pattern, flags, input] }) => {
+self.onmessage = ({ data: { pattern, flags, input } }) => {
   try {
-    self.postMessage(format(why(new RegExp(pattern, flags), input), input));
+    const result = why(new RegExp(pattern, flags), input);
+    self.postMessage({ result, view: format(result, input) });
   } catch (error) {
-    self.postMessage(String(error));
+    self.postMessage({ error: String(error) });
   }
 };
