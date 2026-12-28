@@ -76,7 +76,9 @@ export function why(
           ? String.fromCodePoint(input.codePointAt(index)!)
           : input[index];
     const message = noProgress
-      ? "No part of the pattern matched anywhere in the input."
+      ? pattern.global && pattern.lastIndex > 0
+        ? "No part of the pattern matched from index " + index + " onward."
+        : "No part of the pattern matched anywhere in the input."
       : explanation(expected, received);
     return {
       matched: false,
@@ -101,11 +103,14 @@ export function format(result: Result, input: string): string {
     return "No explanation available (" + result.reason + ").";
   const { index, message } = result;
   if (message.startsWith("No part")) return message;
+  // Bound both slices before splitting, even on a multi-megabyte line.
   const before = input
-    .slice(0, index)
+    .slice(Math.max(0, index - 100), index)
     .split(/[\r\n\u2028\u2029]/)
     .pop()!;
-  const after = input.slice(index).split(/[\r\n\u2028\u2029]/, 1)[0];
+  const after = input
+    .slice(index, index + 84)
+    .split(/[\r\n\u2028\u2029]/, 1)[0];
   const left = Array.from(before),
     right = Array.from(after);
   const prefix =

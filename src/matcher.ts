@@ -1,3 +1,4 @@
+import { candidateFinder } from "./candidates.js";
 import {
   RegExpParser,
   visitRegExpAST,
@@ -62,6 +63,7 @@ export function trace(re: RegExp, input: string, budget: number) {
     if (--budget < 0) throw new Exhausted();
   }
 
+  let consumed = 0;
   // Each alternative shares the remaining continuation. Only nested assertions
   // need a separate search, so long repetitions don't consume the JS call stack.
   function search(
@@ -102,6 +104,9 @@ export function trace(re: RegExp, input: string, budget: number) {
     while (stack.length) {
       step();
       const { pos, task } = stack.pop()!;
+      // Looking ahead can move the diagnostic caret without consuming input.
+      if (branches === tree.alternatives)
+        consumed = Math.max(consumed, pos - start);
       if (!task) return pos;
       const { next } = task;
       if (task.kind === "sequence") {
@@ -226,19 +231,21 @@ export function trace(re: RegExp, input: string, budget: number) {
       const first = a.elements[0];
       return first?.type === "Assertion" && first.kind === "start";
     });
-  for (
-    ;
-    start <= input.length;
-    start += re.unicode && input.codePointAt(start)! > 65535 ? 2 : 1
-  ) {
+  const find = candidateFinder(tree, re, input);
+  while (start <= input.length) {
+    consumed = 0;
     const f: Failure = { index: -1, expected: [] };
     if (search(tree.alternatives, start, f) !== undefined)
       return { matched: true as const };
-    if (f.index - start > distance) {
+    if (consumed > distance) {
       best = f;
-      distance = f.index - start;
+      distance = consumed;
     }
     if (re.sticky || anchored) break;
+    // Resume one code point after this start to include overlapping attempts.
+    const from =
+      start + (re.unicode && input.codePointAt(start)! > 65535 ? 2 : 1);
+    start = from > input.length ? from : find(from, distance);
   }
   return {
     matched: false as const,

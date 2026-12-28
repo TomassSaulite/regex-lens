@@ -34,6 +34,29 @@ my name
   ^ " " is not allowed by (?!.*\s)
 ```
 
+## Searching logs
+
+```js
+const log = "trace_id=bad!\nretry trace_id=01abcdef2345678X";
+const result = why(/\btrace_id=[0-9a-f]{16}\b/, log);
+console.log(format(result, log));
+```
+
+```text
+retry trace_id=01abcdef2345678X
+                              ^ expected 0-9 or a-f, got "X"
+```
+
+The index is absolute in the original input. The caret shows just the
+surrounding part of the relevant line. If no attempt consumes anything,
+a search returns a message without a caret.
+
+The matcher uses native scans of mandatory prefixes to skip starts that
+cannot improve on the best attempt. Overlapping starts remain eligible.
+Patterns without a useful prefix, or with many plausible starts, may still
+exhaust the step budget. The budget limits interpreter steps, not elapsed
+time or native scanning. Pass the full string to `why` and `format`.
+
 ## Try the alpha
 
 This ESM package includes TypeScript declarations. It hasn't been published to npm.
@@ -48,7 +71,7 @@ npm run demo
 ```
 
 Open http://127.0.0.1:8000. To install locally in another project, run
-`npm pack` here and `npm install /path/to/why-no-match-0.1.0-alpha.1.tgz` there.
+`npm pack` here and `npm install /path/to/why-no-match-0.1.0-alpha.2.tgz` there.
 
 ## API
 
@@ -73,7 +96,8 @@ Tabs and control characters are escaped in the caret view. Wide characters and c
 The interpreter walks an @eslint-community/regexpp syntax tree, delegating
 individual character tests and boundaries to sticky native regexes. It tracks
 the furthest failure, combining expectations at the same position. In a search
-it prefers the greatest distance from a candidate start, then the earliest start.
+it prefers the attempt that consumed the most UTF-16 units. Ties go to the
+earliest start. Characters inspected only by a lookahead do not count.
 For a single branch starting with an optional start anchor, a wildcard
 like `.*` or `.+` and a literal, a failure after that literal takes precedence
 over a failed search for another copy of it. Optional wildcard expectations
@@ -97,5 +121,10 @@ worker with a two-second timeout.
 
 Run `npm run build` for the ESM build. CI runs on Node 22 and 24. Tests compare
 the interpreter directly with native RegExp on 25,000 seeded cases and check
-diagnostics on 66 example patterns. The browser bundle measures about
-64 KiB minified or 17.3 KiB gzipped with esbuild.
+diagnostics on 66 example patterns. Another 2,000 seeded inputs compare search results
+against trying each start independently. The browser bundle measures about
+65.4 KiB minified or 18.0 KiB gzipped with esbuild.
+
+Run `npm run bench:logs` to generate and check six temporary log files
+(4.15–8.3 MB each). This times `why` and `format` together, excluding file I/O.
+CI checks the reported positions and messages without a timing threshold.
